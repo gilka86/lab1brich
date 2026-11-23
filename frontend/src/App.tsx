@@ -18,9 +18,11 @@ import type { Note, NoteDraft } from './types/note'
 
 import {
   getNotes,
+  emptyNoteFilters,
   createNote as insertNote,
   updateNote as saveNote,
   deleteNote as removeNote,
+  type NoteFilters,
 } from './services/notes'
 
 import './App.css'
@@ -36,14 +38,28 @@ export default function App() {
       : null
 
   const [notes, setNotes] = useState<Note[]>([])
+  const [filteredNotes, setFilteredNotes] = useState<Note[]>([])
+
   const [loadedUserId, setLoadedUserId] =
+    useState<string | null>(null)
+
+  const [filteredUserId, setFilteredUserId] =
     useState<string | null>(null)
 
   const [notesLoad, setNotesLoad] =
     useState<NotesLoad>('idle')
 
+  const [filterLoad, setFilterLoad] =
+    useState<NotesLoad>('idle')
+
   const [loadError, setLoadError] = useState('')
+  const [filterError, setFilterError] = useState('')
+
   const [attempt, setAttempt] = useState(0)
+  const [filterAttempt, setFilterAttempt] = useState(0)
+
+  const [appliedFilters, setAppliedFilters] =
+    useState<NoteFilters>(emptyNoteFilters)
 
   useEffect(() => {
     let active = true
@@ -85,12 +101,63 @@ export default function App() {
     }
   }, [userId, attempt])
 
+  useEffect(() => {
+    let active = true
+
+    setFilteredNotes([])
+    setFilteredUserId(null)
+    setFilterError('')
+
+    if (!userId) {
+      setFilterLoad('idle')
+      return () => {
+        active = false
+      }
+    }
+
+    setFilterLoad('loading')
+
+    void getNotes(appliedFilters)
+      .then((data) => {
+        if (!active) return
+
+        setFilteredNotes(data)
+        setFilteredUserId(userId)
+        setFilterLoad('success')
+      })
+      .catch((error: unknown) => {
+        if (!active) return
+
+        setFilterError(
+          error instanceof Error
+            ? error.message
+            : 'Не удалось применить фильтры.'
+        )
+        setFilterLoad('error')
+      })
+
+    return () => {
+      active = false
+    }
+  }, [userId, appliedFilters, filterAttempt])
+
+  function applyFilters(filters: NoteFilters) {
+    setAppliedFilters(filters)
+    setFilterAttempt((current) => current + 1)
+  }
+
   async function refreshNotes() {
     const data = await getNotes()
 
     setNotes(data)
     setLoadedUserId(userId)
     setNotesLoad('success')
+
+    setAppliedFilters({ ...emptyNoteFilters })
+    setFilteredNotes(data)
+    setFilteredUserId(userId)
+    setFilterLoad('success')
+    setFilterAttempt((current) => current + 1)
   }
 
   async function handleCreate(
@@ -119,9 +186,18 @@ export default function App() {
       ? notes
       : []
 
+  const currentFilteredNotes =
+    filteredUserId === userId && userId !== null
+      ? filteredNotes
+      : []
+
   const listReady =
     notesLoad === 'success' &&
     loadedUserId === userId
+
+  const filtersReady =
+    filterLoad === 'success' &&
+    filteredUserId === userId
 
   function listContent(children: ReactNode) {
     if (!listReady) {
@@ -142,9 +218,7 @@ export default function App() {
         )
       }
 
-      return (
-        <p role="status">Загружаем заметки…</p>
-      )
+      return <p role="status">Загружаем заметки…</p>
     }
 
     return children
@@ -176,9 +250,24 @@ export default function App() {
 
           <Route
             path="notes"
-            element={listContent(
-              <NotesPage notes={currentNotes} />
-            )}
+            element={
+              <NotesPage
+                notes={currentFilteredNotes}
+                filters={appliedFilters}
+                pending={!filtersReady}
+                error={
+                  filterLoad === 'error'
+                    ? filterError
+                    : ''
+                }
+                onApply={applyFilters}
+                onRetry={() =>
+                  setFilterAttempt(
+                    (current) => current + 1
+                  )
+                }
+              />
+            }
           />
 
           <Route

@@ -26,6 +26,7 @@ export function NoteCard({ note }: NoteCardProps) {
 
       <p>{note.description}</p>
       <p>Дата: {note.createdDate}</p>
+      <p>Категория: {note.categoryName}</p>
       <p>Статус: {statusLabels[note.status]}</p>
       <p>Приоритет: {priorityLabels[note.priority]}</p>
     </article>

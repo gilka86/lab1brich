@@ -10,6 +10,7 @@ export const notes: Note[] = [
     createdDate: '2026-10-05',
     priority: 'high',
     category: 'study',
+categoryName: 'Учёба',
   },
   {
     id: 'n2',
@@ -21,6 +22,7 @@ export const notes: Note[] = [
     createdDate: '2026-10-04',
     priority: 'medium',
     category: 'personal',
+categoryName: 'Личное',
   },
   {
     id: 'n3',
@@ -32,6 +34,7 @@ export const notes: Note[] = [
     createdDate: '2026-10-03',
     priority: 'medium',
     category: 'study',
+categoryName: 'Учёба',
   },
   {
     id: 'n4',
@@ -43,6 +46,7 @@ export const notes: Note[] = [
     createdDate: '2026-10-02',
     priority: 'low',
     category: 'health',
+categoryName: 'Здоровье',
   },
   {
     id: 'n5',
@@ -54,5 +58,6 @@ export const notes: Note[] = [
     createdDate: '2026-10-01',
     priority: 'high',
     category: 'study',
+categoryName: 'Учёба',
   },
 ]

@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { NoteDraft, NoteStatus } from '../types/note'
 import { useCategories } from '../hooks/useCategories'
@@ -17,6 +17,7 @@ export function NoteForm(props: NoteFormProps) {
 const [error, setError] = useState('')
 const [submitError, setSubmitError] = useState('')
 const [pending, setPending] = useState(false)
+const submittingRef = useRef(false)
   const { load, retry } = useCategories()
 
 const categories = load.status === 'success' ? load.data : []
@@ -34,7 +35,7 @@ async function handleSubmit(
 ) {
   event.preventDefault()
 
-  if (pending) return
+  if (submittingRef.current) return
 
   const title = draft.title.trim()
   const description = draft.description.trim()
@@ -78,7 +79,8 @@ async function handleSubmit(
 
   setError('')
   setSubmitError('')
-  setPending(true)
+  submittingRef.current = true
+setPending(true)
 
   try {
     await props.onSave({
@@ -93,14 +95,15 @@ async function handleSubmit(
         : 'Не удалось сохранить заметку.'
     )
   } finally {
-    setPending(false)
-  }
+  submittingRef.current = false
+  setPending(false)
+}
 }
 
 
 
   return (
-    <form
+    <form className="note-form"
   onSubmit={(event) => {
     void handleSubmit(event)
   }}

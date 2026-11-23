@@ -1,77 +1,122 @@
 
-import { useState } from 'react'
 import { Link } from 'react-router'
 import { NoteCard } from '../components/NoteCard'
-import type { Note, NoteStatus } from '../types/note'
+import { NoteFiltersForm } from '../components/NoteFiltersForm'
+
+import type { Note } from '../types/note'
+import {
+  emptyNoteFilters,
+  type NoteFilters,
+} from '../services/notes'
+
 
 type NotesPageProps = {
   notes: Note[]
+  filters: NoteFilters
+  pending: boolean
+  error: string
+  onApply: (filters: NoteFilters) => void
+  onRetry: () => void
 }
 
-export function NotesPage({ notes }: NotesPageProps) {
-  const [status, setStatus] = useState<NoteStatus | 'all'>('all')
 
-  const visibleNotes = notes.filter(
-    (note) => status === 'all' || note.status === status
-  )
+
+export function NotesPage({
+  notes,
+  filters,
+  pending,
+  error,
+  onApply,
+  onRetry,
+}: NotesPageProps) {
+
+  const hasFilters =
+    filters.query !== '' ||
+    filters.status !== 'all' ||
+    filters.categoryId !== 'all'
+
+  function resetFilters() {
+    onApply({ ...emptyNoteFilters })
+  }
 
   return (
     <section>
       <h1>Мои заметки</h1>
 
       <p>
-        <Link to="/notes/new">Добавить заметку</Link>
+        <Link to="/notes/new">
+          Добавить заметку
+        </Link>
       </p>
 
-      <div>
-        <label htmlFor="status-filter">
-          Фильтр по статусу:
-        </label>
+      <NoteFiltersForm
+        value={filters}
+        pending={pending}
+        onApply={onApply}
+      />
 
-        <select
-          id="status-filter"
-          value={status}
-          onChange={(event) => {
-            const value = event.target.value
+      {pending ? (
+        <p role="status">
+          Загружаем заметки…
+        </p>
+      ) : error ? (
+        <div>
+          <p role="alert">{error}</p>
 
-            if (
-              value === 'all' ||
-              value === 'active' ||
-              value === 'completed' ||
-              value === 'archived'
-            ) {
-              setStatus(value)
-            }
-          }}
-        >
-          <option value="all">Все заметки</option>
-          <option value="active">Активные</option>
-          <option value="completed">Завершённые</option>
-          <option value="archived">В архиве</option>
-        </select>
-
-        <button
-          type="button"
-          onClick={() => setStatus('all')}
-        >
-          Сбросить фильтр
-        </button>
-      </div>
-
-      <p>
-        Показано заметок: {visibleNotes.length} из {notes.length}
-      </p>
-
-      {notes.length === 0 ? (
-        <p>Заметок пока нет. Создайте первую заметку.</p>
-      ) : visibleNotes.length === 0 ? (
-        <p>По выбранному фильтру заметок не найдено.</p>
-      ) : (
-        <div className="note-list">
-          {visibleNotes.map((note) => (
-            <NoteCard key={note.id} note={note} />
-          ))}
+          <button
+            type="button"
+            onClick={onRetry}
+          >
+            Повторить загрузку
+          </button>
         </div>
+      ) : (
+        <>
+          <p>
+            Найдено заметок: {notes.length}
+          </p>
+
+          {notes.length === 0 ? (
+            hasFilters ? (
+              <div>
+                <h2>Совпадений не найдено</h2>
+
+                <p>
+                  По выбранным параметрам
+                  заметок не найдено.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                >
+                  Сбросить фильтры
+                </button>
+              </div>
+            ) : (
+              <div>
+                <h2>Заметок пока нет</h2>
+
+                <p>
+                  Создайте свою первую заметку.
+                </p>
+
+                <Link to="/notes/new">
+                  Создать заметку
+                </Link>
+              </div>
+            )
+          ) : (
+            <div className="note-list">
+              {notes.map((note) => (
+                <NoteCard
+                  key={note.id}
+                  note={note}
+                />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </section>
   )

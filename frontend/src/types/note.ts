@@ -1,3 +1,4 @@
+
 export type NoteStatus = 'active' | 'completed' | 'archived'
 
 export type Note = {
@@ -10,5 +11,7 @@ export type Note = {
   time: string
   priority: 'low' | 'medium' | 'high'
   category: string
+  categoryName: string
 }
-export type NoteDraft = Omit<Note, 'id'>
+
+export type NoteDraft = Omit<Note, 'id' | 'categoryName'>

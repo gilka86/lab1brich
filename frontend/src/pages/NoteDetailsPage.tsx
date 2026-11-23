@@ -20,13 +20,7 @@ const priorityLabels: Record<string, string> = {
   high: 'Высокий',
 }
 
-const categoryLabels: Record<string, string> = {
-  study: 'Учёба',
-  work: 'Работа',
-  home: 'Дом',
-  health: 'Здоровье',
-  personal: 'Личное',
-}
+
 
 export function NoteDetailsPage({
   notes,
@@ -75,33 +69,35 @@ export function NoteDetailsPage({
     )
   }
 
-  return (
-    <section>
-      <h1>{note.title}</h1>
+  
+return (
+  <section className="note-details">
+    <h1>{note.title}</h1>
 
-      <p>{note.description}</p>
-      <p>Дата создания: {note.createdDate}</p>
-      <p>
-        Статус: {statusLabels[note.status] ?? note.status}
-      </p>
-      <p>
-        Приоритет: {
-          priorityLabels[note.priority] ?? note.priority
-        }
-      </p>
-      <p>
-        Категория: {
-          categoryLabels[note.category] ?? note.category
-        }
-      </p>
+    <p>{note.description}</p>
 
-      <p>
-        <Link to={`/notes/${note.id}/edit`}>
-          Редактировать
-        </Link>
-      </p>
+    <p>Дата создания: {note.createdDate}</p>
 
-      {error && <p role="alert">{error}</p>}
+    <p>
+      Статус: {statusLabels[note.status] ?? note.status}
+    </p>
+
+    <p>
+      Приоритет: {
+        priorityLabels[note.priority] ?? note.priority
+      }
+    </p>
+
+    <p>
+      Категория: {note.categoryName}
+    </p>
+
+    {error && <p role="alert">{error}</p>}
+
+    <div className="note-details__actions">
+      <Link to={`/notes/${note.id}/edit`}>
+        Редактировать
+      </Link>
 
       <button
         type="button"
@@ -112,10 +108,15 @@ export function NoteDetailsPage({
       >
         {pending ? 'Удаляем…' : 'Удалить'}
       </button>
+    </div>
 
-      <p>
-        <Link to="/notes">К списку заметок</Link>
-      </p>
-    </section>
-  )
+    <Link
+      to="/notes"
+      className="note-details__back"
+    >
+      К списку заметок
+    </Link>
+  </section>
+)
 }
+
