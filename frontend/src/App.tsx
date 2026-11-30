@@ -13,7 +13,7 @@ import { NewNotePage } from './pages/NewNotePage'
 import { EditNotePage } from './pages/EditNotePage'
 import { AuthPage } from './pages/AuthPage'
 import { NotFoundPage } from './pages/NotFoundPage'
-
+import { SummaryPage } from './pages/SummaryPage' 
 import type { Note, NoteDraft } from './types/note'
 
 import {
@@ -247,6 +247,12 @@ export default function App() {
             index
             element={<Navigate to="/notes" replace />}
           />
+          <Route
+  path="summary"
+  element={listContent(
+    <SummaryPage notes={currentNotes} />
+  )}
+/>
 
           <Route
             path="notes"

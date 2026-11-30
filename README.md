@@ -265,3 +265,94 @@ npm run preview
 ```
 
 Результаты ручных проверок описаны в `docs/progress.md`.
+## Лабораторная работа №8 — Node API и экран сводки
+
+В проект добавлена отдельная серверная часть
+на Node.js, TypeScript и Express.
+
+### Реализованный функционал
+
+- Отдельный backend.
+- Проверка доступности API.
+- Расчёт статистики заметок на сервере.
+- Серверная валидация JSON.
+- Настройка CORS.
+- Единый формат ошибок API.
+- Страница сводки в React.
+- Отображение загрузки и ошибок.
+- Автоматические тесты.
+- Документация API.
+
+### Запуск backend
+
+```bash
+cd backend
+npm ci
+npm run dev
+```
+
+Адрес backend: http://localhost:3000
+
+### Запуск frontend
+
+В отдельном терминале:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Адрес frontend: http://localhost:5173
+
+### Переменные окружения
+
+Во frontend/.env.local необходимо указать
+существующие параметры Supabase и:
+
+```env
+VITE_API_BASE_URL=http://localhost:3000
+```
+
+Backend использует переменные окружения:
+
+```env
+PORT=3000
+FRONTEND_ORIGIN=http://localhost:5173
+```
+
+При отсутствии переменных используются
+указанные значения по умолчанию.
+
+### Проверка backend
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm start
+```
+
+### Проверка frontend
+
+```bash
+npm run build
+```
+
+### Маршруты API
+
+- GET /api/health
+- POST /api/summary/notes
+
+Подробная документация находится в docs/api.md.
+
+### Архитектура
+
+Frontend взаимодействует с Supabase
+для авторизации и CRUD-операций.
+
+Backend получает только статусы заметок,
+проверяет данные и рассчитывает статистику.
+
+Backend не подключается к базе данных
+и не хранит пользовательские записи.

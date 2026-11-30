@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { supabase } from '../lib/supabase'
 
+
 export function AppLayout({ email }: { email: string }) {
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
@@ -38,7 +39,7 @@ export function AppLayout({ email }: { email: string }) {
           <NavLink to="/notes" end>
             Заметки
           </NavLink>
-
+<NavLink to="/summary">Сводка</NavLink>
           <NavLink to="/notes/new">
             Создать
           </NavLink>
