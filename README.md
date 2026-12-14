@@ -5,7 +5,7 @@
 личные заметки и не забывать важные дела. В дальнейшем пользователь сможет создавать, просматривать,
 редактировать и удалять записи, указывать сроки и находить нужные
 заметки с помощью фильтров.
-## node.js version-24.13.3
+## Node.js version - 24.18.0
 ## Технологии
 - React
 - TypeScript
@@ -414,3 +414,52 @@ npm run build
 Создание заметок и получение личной сводки выполняются через авторизованный Node API. Остальные CRUD-операции работают через Supabase с политиками RLS.
 
 Подробный контракт API находится в docs/api.md.
+## Лабораторная работа №10
+
+### Публикация приложения
+
+Frontend опубликован на Render Static Site.
+Backend опубликован на Render Web Service.
+
+Для хранения данных и авторизации
+используется Supabase.
+
+### Публичные ссылки
+
+- Приложение: [адрес frontend]
+- API: [адрес backend]
+- Health Check: [адрес backend]/api/health
+
+### Локальная проверка production-сборки
+
+Backend:
+
+```bash
+cd backend
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm start
+```
+
+Frontend:
+
+```bash
+cd frontend
+npm ci
+npm run build
+npm run preview
+```
+
+Команды выполняются в отдельных терминалах.
+
+Для локального запуска необходимо создать
+файлы окружения на основе .env.example.
+
+При использовании Vite Preview значение
+FRONTEND_ORIGIN должно соответствовать
+адресу preview-сервера.
+
+Подробная инструкция по публикации:
+docs/deployment.md.

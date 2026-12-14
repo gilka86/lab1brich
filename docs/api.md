@@ -2,7 +2,11 @@
 
 Backend: Node.js, Express, TypeScript, Supabase.
 
-Базовый адрес: http://localhost:3000
+Локальный базовый адрес: http://localhost:3000
+
+Публичный базовый адрес: [\[адрес backend\]](https://labprac3kurs-api.onrender.com)
+
+VITE_API_BASE_URL указывается без завершающего /api.
 
 ## Авторизация
 
