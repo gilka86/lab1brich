@@ -14,29 +14,24 @@ import {
 
 const app = express()
 
-const port = Number(process.env.PORT ?? 3000)
 
-const frontendOrigin =
-  process.env.FRONTEND_ORIGIN ??
-  'http://localhost:5173'
 
-app.use(
-  cors({
-    origin: frontendOrigin,
-    methods: ['GET', 'POST'],
-    allowedHeaders: [
-      'Content-Type',
-      'Authorization',
-    ],
-  })
-)
+const frontendOrigin = process.env.FRONTEND_ORIGIN
+
+if (!frontendOrigin) {
+  throw new Error('FRONTEND_ORIGIN is not configured')
+}
+
+app.use(cors({
+  origin: frontendOrigin,
+  methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Authorization', 'Content-Type']
+}))
 
 app.use(express.json({ limit: '100kb' }))
 
-app.get('/api/health', (_request, response) => {
-  response.status(200).json({
-    status: 'ok',
-  })
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok' })
 })
 
 app.post(
@@ -135,7 +130,15 @@ const errorHandler: ErrorRequestHandler = (
 }
 
 app.use(errorHandler)
+const rawPort = process.env.PORT ?? '3000'
+const port = Number(rawPort)
 
-app.listen(port, () => {
-  console.log(`API: http://localhost:${port}`)
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error('PORT must be a valid positive integer')
+}
+
+const host = process.env.HOST ?? '0.0.0.0'
+
+app.listen(port, host, () => {
+  console.log(`API is listening on ${host}:${port}`)
 })
