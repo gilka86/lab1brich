@@ -1,45 +1,74 @@
+import 'dotenv/config'
+
 import express from 'express'
 import cors from 'cors'
 import type { ErrorRequestHandler } from 'express'
-import { calculateNoteSummary } from './summary.js'
-import { HttpError, parseSummaryBody } from './validation.js'
+
+import { HttpError } from './validation.js'
+import { requireUser } from './auth.js'
+
+import {
+  createNote,
+  getNoteSummary,
+} from './notes.js'
 
 const app = express()
 
 const port = Number(process.env.PORT ?? 3000)
 
 const frontendOrigin =
-  process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173'
+  process.env.FRONTEND_ORIGIN ??
+  'http://localhost:5173'
 
 app.use(
   cors({
     origin: frontendOrigin,
     methods: ['GET', 'POST'],
-    allowedHeaders: ['Content-Type'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+    ],
   })
 )
 
 app.use(express.json({ limit: '100kb' }))
 
 app.get('/api/health', (_request, response) => {
-  response.status(200).json({ status: 'ok' })
+  response.status(200).json({
+    status: 'ok',
+  })
 })
 
-app.post('/api/summary/:kind', (request, response) => {
-  if (request.params.kind !== 'notes') {
-    throw new HttpError(
-      404,
-      'NOT_FOUND',
-      'Вид сводки не найден'
+app.post(
+  '/api/notes',
+  requireUser,
+  async (request, response) => {
+    const { token, userId } = response.locals.auth
+
+    const data = await createNote(
+      token,
+      userId,
+      request.body
     )
+
+    response.status(201).json({ data })
   }
+)
 
-  const items = parseSummaryBody(request.body)
+app.get(
+  '/api/summary',
+  requireUser,
+  async (request, response) => {
+    const { token } = response.locals.auth
 
-  const data = calculateNoteSummary(items)
+    const data = await getNoteSummary(
+      token,
+      request.query
+    )
 
-  response.status(200).json({ data })
-})
+    response.status(200).json({ data })
+  }
+)
 
 app.use((_request, response) => {
   response.status(404).json({
@@ -87,7 +116,7 @@ const errorHandler: ErrorRequestHandler = (
       response.status(413).json({
         error: {
           code: 'PAYLOAD_TOO_LARGE',
-          message: 'Превышен допустимый размер запроса',
+          message: 'Превышен размер запроса',
         },
       })
 
@@ -95,7 +124,7 @@ const errorHandler: ErrorRequestHandler = (
     }
   }
 
-  console.error(error)
+  console.error('Непредвиденная ошибка API')
 
   response.status(500).json({
     error: {

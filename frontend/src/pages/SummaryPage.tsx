@@ -7,16 +7,20 @@ import {
 
 type SummaryPageProps = {
   notes: Note[]
+  accessToken: string
 }
 
 export function SummaryPage({
   notes,
+  accessToken,
 }: SummaryPageProps) {
   const [summary, setSummary] =
     useState<NoteSummary | null>(null)
 
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
   const [calculatedFor, setCalculatedFor] =
     useState<Note[] | null>(null)
 
@@ -30,7 +34,9 @@ export function SummaryPage({
     requestId.current += 1
     setPending(false)
     setError('')
-  }, [notes])
+    setSummary(null)
+  setCalculatedFor(null)
+}, [notes, from, to])
 
   async function handleCalculate() {
     if (pending) return
@@ -42,7 +48,11 @@ export function SummaryPage({
     setSummary(null)
 
     try {
-      const result = await getNoteSummary(notes)
+      const result = await getNoteSummary(
+  accessToken,
+  from || undefined,
+  to || undefined
+)
 
       if (currentRequest !== requestId.current) {
         return
@@ -102,10 +112,55 @@ export function SummaryPage({
             : 'Рассчитать сводку'}
         </button>
       </div>
+<div className="note-form">
+  <div>
+    <label htmlFor="summary-from">
+      Дата начала периода
+    </label>
 
+    <input
+      id="summary-from"
+      type="date"
+      value={from}
+      disabled={pending}
+      onChange={(event) =>
+        setFrom(event.target.value)
+      }
+    />
+  </div>
+
+  <div>
+    <label htmlFor="summary-to">
+      Дата окончания периода
+    </label>
+
+    <input
+      id="summary-to"
+      type="date"
+      value={to}
+      disabled={pending}
+      onChange={(event) =>
+        setTo(event.target.value)
+      }
+    />
+  </div>
+
+  <button
+    type="button"
+    disabled={pending}
+    onClick={() => {
+      setFrom('')
+      setTo('')
+    }}
+  >
+    Сбросить период
+  </button>
+</div>
       <div className="summary-info">
-        Всего загружено заметок: {notes.length}
-      </div>
+  {summary
+    ? `Всего заметок в базе: ${total}`
+    : 'Сводка рассчитывается по данным Supabase'}
+</div>
 
       {pending && (
         <p role="status" className="summary-message">

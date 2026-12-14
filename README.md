@@ -356,3 +356,61 @@ Backend получает только статусы заметок,
 
 Backend не подключается к базе данных
 и не хранит пользовательские записи.
+## Лабораторная работа №9
+
+React, Node и Supabase в одном сценарии.
+
+### Настройка backend
+
+Создать backend/.env на основе backend/.env.example.
+
+Указать SUPABASE_URL и SUPABASE_PUBLISHABLE_KEY существующего проекта Supabase.
+
+Secret key и service_role не используются.
+
+### Запуск backend
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+### Запуск frontend
+
+В отдельном терминале:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend: http://localhost:5173
+
+Backend: http://localhost:3000
+
+### Проверка backend
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm start
+```
+
+### Проверка frontend
+
+```bash
+npm run build
+```
+
+### API
+
+- GET /api/health
+- POST /api/notes
+- GET /api/summary
+
+Создание заметок и получение личной сводки выполняются через авторизованный Node API. Остальные CRUD-операции работают через Supabase с политиками RLS.
+
+Подробный контракт API находится в docs/api.md.

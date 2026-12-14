@@ -1,4 +1,4 @@
-import type { Note } from '../types/note'
+import { apiFetch } from './api'
 
 export type NoteSummary = {
   active: number
@@ -6,46 +6,32 @@ export type NoteSummary = {
   archived: number
 }
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL
-
 export async function getNoteSummary(
-  items: Note[]
+  accessToken: string,
+  from?: string,
+  to?: string
 ): Promise<NoteSummary> {
-  let response: Response
+  const params = new URLSearchParams()
 
-  try {
-    response = await fetch(
-      `${apiBaseUrl}/api/summary/notes`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          items: items.map(({ status }) => ({
-            status,
-          })),
-        }),
-      }
-    )
-  } catch {
-    throw new Error(
-      'Сервер сводки недоступен. Проверьте запуск backend.'
-    )
+  if (from) {
+    params.set('from', from)
   }
 
-  const payload = await response.json().catch(() => null)
-
-  if (!response.ok) {
-    throw new Error(
-      payload?.error?.message ??
-        `Ошибка API: ${response.status}`
-    )
+  if (to) {
+    params.set('to', to)
   }
 
-  if (!payload?.data) {
-    throw new Error('Некорректный ответ сервера')
-  }
+  const query = params.toString()
 
-  return payload.data as NoteSummary
+  const path = query
+    ? `/api/summary?${query}`
+    : '/api/summary'
+
+  return apiFetch<NoteSummary>(
+    path,
+    accessToken,
+    {
+      method: 'GET',
+    }
+  )
 }

@@ -1,6 +1,7 @@
 
 import { supabase } from '../lib/supabase'
 import type { Note, NoteDraft } from '../types/note'
+import { apiFetch } from './api'
 
 export type NoteFilters = {
   query: string
@@ -124,22 +125,19 @@ export async function getNotes(
 }
 
 export async function createNote(
-  draft: NoteDraft
+  draft: NoteDraft,
+  accessToken: string
 ): Promise<Note> {
-  const { data, error } = await supabase
-    .from('notes')
-    .insert(toWrite(draft))
-    .select(noteColumns)
-    .single()
-    .overrideTypes<NoteRow, { merge: false }>()
+  const row = await apiFetch<NoteRow>(
+    '/api/notes',
+    accessToken,
+    {
+      method: 'POST',
+      body: JSON.stringify(draft),
+    }
+  )
 
-  if (error) {
-    throw new Error(
-      `Не удалось создать заметку: ${error.message}`
-    )
-  }
-
-  return fromRow(data)
+  return fromRow(row)
 }
 
 export async function updateNote(

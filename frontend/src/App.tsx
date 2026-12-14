@@ -161,12 +161,23 @@ export default function App() {
   }
 
   async function handleCreate(
-    draft: NoteDraft
-  ): Promise<string> {
-    const saved = await insertNote(draft)
-    await refreshNotes()
-    return saved.id
+  draft: NoteDraft
+): Promise<string> {
+  if (auth.status !== 'authenticated') {
+    throw new Error(
+      'Войдите в аккаунт'
+    )
   }
+
+  const saved = await insertNote(
+    draft,
+    auth.session.access_token
+  )
+
+  await refreshNotes()
+
+  return saved.id
+}
 
   async function handleUpdate(
     id: string,
@@ -247,11 +258,21 @@ export default function App() {
             index
             element={<Navigate to="/notes" replace />}
           />
-          <Route
+        <Route
   path="summary"
-  element={listContent(
-    <SummaryPage notes={currentNotes} />
-  )}
+  element={
+    auth.status === 'authenticated'
+      ? listContent(
+          <SummaryPage
+            key={auth.session.user.id}
+            notes={currentNotes}
+            accessToken={
+              auth.session.access_token
+            }
+          />
+        )
+      : <Navigate to="/auth" replace />
+  }
 />
 
           <Route

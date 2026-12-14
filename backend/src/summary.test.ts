@@ -5,6 +5,8 @@ import { calculateNoteSummary } from './summary.js'
 import {
   HttpError,
   parseSummaryBody,
+  parseCreateNote,
+  parseDateRange,
 } from './validation.js'
 
 test('empty note list', () => {
@@ -96,5 +98,114 @@ test('too many items', () => {
     (error: unknown) =>
       error instanceof HttpError &&
       error.status === 400
+  )
+})
+const validNote = {
+  title: 'Тестовая заметка',
+  description: 'Описание',
+  status: 'active',
+  createdDate: '2026-12-07',
+  priority: 'medium',
+  rating: '5',
+  time: '12:00',
+  category: 'test',
+}
+
+test('valid note creation', () => {
+  const result = parseCreateNote(validNote)
+
+  assert.equal(
+    result.title,
+    'Тестовая заметка'
+  )
+
+  assert.equal(result.rating, 5)
+
+  assert.equal(
+    result.created_date,
+    '2026-12-07'
+  )
+})
+
+test('owner_id is forbidden', () => {
+  assert.throws(
+    () => parseCreateNote({
+      ...validNote,
+      owner_id: 'another-user',
+    }),
+    (error: unknown) =>
+      error instanceof HttpError &&
+      error.status === 400
+  )
+})
+
+test('invalid note title', () => {
+  assert.throws(
+    () => parseCreateNote({
+      ...validNote,
+      title: 'A',
+    }),
+    HttpError
+  )
+})
+
+test('invalid rating', () => {
+  assert.throws(
+    () => parseCreateNote({
+      ...validNote,
+      rating: '10',
+    }),
+    HttpError
+  )
+})
+
+test('completed note requires description', () => {
+  assert.throws(
+    () => parseCreateNote({
+      ...validNote,
+      status: 'completed',
+      description: '',
+    }),
+    HttpError
+  )
+})
+
+test('invalid calendar date', () => {
+  assert.throws(
+    () => parseCreateNote({
+      ...validNote,
+      createdDate: '2026-02-30',
+    }),
+    HttpError
+  )
+})
+
+test('valid summary period', () => {
+  assert.deepEqual(
+    parseDateRange({
+      from: '2026-12-01',
+      to: '2026-12-31',
+    }),
+    {
+      from: '2026-12-01',
+      to: '2026-12-31',
+    }
+  )
+})
+
+test('invalid summary period', () => {
+  assert.throws(
+    () => parseDateRange({
+      from: '2026-12-31',
+      to: '2026-12-01',
+    }),
+    HttpError
+  )
+})
+
+test('summary without period', () => {
+  assert.equal(
+    parseDateRange({}),
+    null
   )
 })
